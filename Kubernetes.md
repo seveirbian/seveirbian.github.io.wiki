@@ -36,3 +36,30 @@ nameserver 100.125.3.250
 nameserver 100.125.1.250
 search openstacklocal
 ```
+4. 可以看到，此时Pod内的DNS配置确实不是集群的CoreDNS的服务地址，这也就意味着这个Pod是无法使用域名访问集群中的其他服务的。
+此时，如果开发者需要这个Pod可以访问集群中的其他服务时，要怎么办呢？很简单，只需要为这个Pod添加一个DNS的配置字段即可。
+```
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-hostnetwork
+spec:
+  hostNetwork: true
+  # 添加如下dnsPolicy策略即可
+  dnsPolicy: ClusterFirstWithHostNet
+  containers:
+    - name: nginx-host-network
+      image: nginx
+      ports:
+        - containerPort: 80
+          hostPort: 80
+```
+再看这个Pod的DNS配置，可以发现，已经是集群的CoreDNS服务地址了。
+```
+kubectl exec nginx-hostnetwork -- cat /etc/resolv.conf
+nameserver 10.96.0.10
+search default.svc.cluster.local svc.cluster.local cluster.local openstacklocal
+options ndots:5
+```
+相关参考资料：https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/pod-v1/#PodSpec
