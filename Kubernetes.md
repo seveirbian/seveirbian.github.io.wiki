@@ -1,6 +1,6 @@
 ## 又一个细节
 
-1. 如果一个Pod使用HostNetwork时，它的DNS配置是怎样的呢？
+### 如果一个Pod使用HostNetwork时，它的DNS配置是怎样的呢？
 
 答：使用HostNetwork的Pod的DNS配置与主机相同。下面进行一个小实验，证明一下。
 1. 首先，确定环境信息。我们看下当前集群的DNS服务器地址以及Pod部署节点的DNS配置。
